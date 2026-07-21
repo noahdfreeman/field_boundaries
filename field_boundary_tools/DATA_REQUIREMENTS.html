@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Field Boundary Tools - Data Download Guide</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --accent: #2f6f3e;
+      --panel: color-mix(in srgb, Canvas 94%, var(--accent) 6%);
+      --border: color-mix(in srgb, CanvasText 20%, transparent);
+    }
+    body {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem;
+      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: CanvasText;
+      background: Canvas;
+    }
+    h1, h2 { line-height: 1.2; }
+    h1 { color: var(--accent); margin-bottom: .35rem; }
+    a { color: LinkText; }
+    code {
+      padding: .1rem .3rem;
+      border-radius: .25rem;
+      background: color-mix(in srgb, CanvasText 9%, Canvas);
+    }
+    .summary, .example, .warning {
+      padding: 1rem 1.15rem;
+      margin: 1rem 0;
+      border: 1px solid var(--border);
+      border-left: .35rem solid var(--accent);
+      border-radius: .35rem;
+      background: var(--panel);
+    }
+    .warning { border-left-color: #b36b00; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 2rem;
+    }
+    th, td {
+      padding: .75rem;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--panel); }
+    .required { font-weight: 700; color: var(--accent); }
+    .download-tool { display: grid; gap: .55rem; min-width: 18rem; }
+    .download-tool select {
+      width: 100%;
+      padding: .45rem;
+      font: inherit;
+    }
+    .download-button {
+      display: inline-block;
+      padding: .55rem .8rem;
+      border-radius: .3rem;
+      color: white;
+      background: var(--accent);
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+    }
+    footer { margin-top: 2rem; font-size: .9rem; opacity: .8; }
+    @media (max-width: 760px) {
+      body { padding: 1rem; }
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr { margin-bottom: 1rem; border: 1px solid var(--border); }
+      td { border: 0; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <h1>Field Boundary Tools data guide</h1>
+  <p>Version 1.0.0</p>
+
+  <div class="summary">
+    <strong>Only two datasets are required:</strong> a Census county boundary
+    and USDA Crop Sequence Boundaries. All other datasets are optional and are
+    skipped when unavailable. Extract downloaded ZIP files before selecting the
+    source-data folder in QGIS.
+    <strong>The USDA 2025 Cultivated Layer is strongly recommended.</strong>
+    It removes predominantly non-cultivated polygons and identifies cultivated
+    CSB gaps where CLU or FTW coverage is missing. The raster scores vector
+    polygons; its 30-meter pixel edges are not used as final field boundaries.
+  </div>
+
+  <h2>How to run the plugin</h2>
+  <ol>
+    <li>Place the inputs in one folder or its subfolders.</li>
+    <li>Open <strong>Processing &gt; Toolbox</strong> in QGIS.</li>
+    <li>Open <strong>Field Boundaries &gt; Create county field layer</strong>.</li>
+    <li>Select the state, county, and data folder.</li>
+    <li>Review the distances, cultivated threshold, and minimum field area.</li>
+    <li>Select <strong>Run</strong> and review the log.</li>
+    <li>Open the returned review link to compare source and final layers.</li>
+    <li>Open the desired final GeoPackage for subsequent QGIS work.</li>
+    <li>Use <code>input_inventory.json</code> and <code>run_summary.txt</code> to verify the run.</li>
+  </ol>
+
+  <h2>Exact downloads</h2>
+  <table>
+    <thead>
+      <tr><th>Role</th><th>Download</th><th>Exact local input</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="required">County boundary - required</td>
+        <td><a href="https://www2.census.gov/geo/tiger/TIGER2025/COUNTY/tl_2025_us_county.zip">2025 TIGER/Line County and Equivalent nationwide ZIP</a></td>
+        <td>Extract the ZIP. Keep <code>tl_2025_us_county.shp</code> together
+          with its <code>.dbf</code>, <code>.shx</code>, and <code>.prj</code>
+          files. The tool uses <code>GEOID</code> to select the county chosen in
+          the dialog.</td>
+      </tr>
+      <tr>
+        <td class="required">Crop Sequence Boundaries - required</td>
+        <td><a href="https://www.nass.usda.gov/Research_and_Science/Crop-Sequence-Boundaries/datasets/NationalCSB_2018-2025_rev23.zip">USDA NASS NationalCSB 2018-2025 rev23</a></td>
+        <td>Extract the ZIP and keep the complete
+          <code>NationalCSB_2018-2025_rev23.gdb</code> directory. USDA publishes
+          this as a large CONUS archive, not as a county file. The tool extracts
+          and caches only the selected county before geometry repair.</td>
+      </tr>
+      <tr>
+        <td><strong>USDA Cultivated Layer - recommended</strong></td>
+        <td>
+          <a href="https://data.nass.usda.gov/Research_and_Science/Cropland/Release/datasets/2025_cultivated_layer.zip">Download the 2025 National Cultivated Layer ZIP (about 300 MB)</a><br>
+          <a href="https://data.nass.usda.gov/Research_and_Science/Cropland/Release/">USDA NASS national download page</a><br>
+          <a href="https://www.nass.usda.gov/Research_and_Science/Cropland/metadata/metadata_Cultivated-Layer-2025_FGDC-STD-001-1998.htm">2025 metadata and class definitions</a>
+        </td>
+        <td>Extract the ZIP and keep <code>2025_cultivated_layer.tif</code> in
+          the selected folder or a subfolder. The tool recognizes GeoTIFF names
+          containing <code>cultivated</code>. Class <code>2</code> is Cultivated,
+          class <code>1</code> is Non-Cultivated, and <code>0</code> is background.
+          By default a vector polygon must be at least 50% class 2. The layer is
+          based on the 2021-2025 CDLs and has 30-meter cells.</td>
+      </tr>
+      <tr>
+        <td><strong>2025 and 2024 Cropland Data Layers - field attributes</strong></td>
+        <td>
+          <a href="https://www.nass.usda.gov/Research_and_Science/Cropland/Release/datasets/2025_10m_cdls.zip">2025 National 10-meter CDL ZIP (about 9.8 GB)</a><br>
+          <a href="https://www.nass.usda.gov/Research_and_Science/Cropland/Release/datasets/2024_10m_cdls.zip">2024 National 10-meter CDL ZIP (about 9.0 GB)</a><br>
+          <a href="https://www.nass.usda.gov/Research_and_Science/Cropland/Release/">USDA NASS national CDL download page</a>
+        </td>
+        <td>Extract both ZIPs and keep <code>2025_10m_cdls.tif</code> and
+          <code>2024_10m_cdls.tif</code> in the selected folder or subfolders.
+          The tool discovers them automatically; no separate raster selection is
+          needed.
+          The tool reads the official raster attribute table when present and
+          otherwise uses its built-in USDA CDL class-code table. This means the
+          crop attributes still work if only the <code>.tif</code> files were
+          copied and the download's external <code>.aux</code> sidecar was not.
+          It stores the top
+          three named crop classes for each final field, and reports each crop's
+          percent of all non-background classified cells in that field. Non-crop
+          land-cover and fallow/idle classes are not ranked as crops. The official
+          30-meter resampled downloads are also recognized if disk space or speed
+          is more important than 10-meter detail.</td>
+      </tr>
+      <tr>
+        <td><strong>LGRIP30 L3 V002 irrigation - recommended</strong></td>
+        <td>
+          <div class="download-tool">
+            <label for="lgrip-state"><strong>Select a state:</strong></label>
+            <select id="lgrip-state" aria-label="LGRIP irrigation state"></select>
+            <div id="lgrip-downloads"></div>
+            <span id="lgrip-status" role="status"></span>
+            <a href="https://urs.earthdata.nasa.gov/users/new">Create a free NASA Earthdata Login</a>
+            <a href="https://www.earthdata.nasa.gov/data/catalog/lpcloud-lgrip30-l3-002">Official LGRIP30 L3 V002 catalog</a>
+            <a href="https://lpdaac.usgs.gov/documents/2087/LGRIP30_User_Guide_v2.pdf">Official Version 2 user guide</a>
+          </div>
+        </td>
+        <td>LP DAAC distributes the CONUS product as 17 overlapping
+          <strong>10-degree GeoTIFF tiles</strong>, not one nationwide TIFF.
+          Sign into Earthdata once, choose a state, and use every tile link shown.
+          Keep the original <code>LGRIP30_L3_...tif</code> filenames together in
+          the selected data folder. The tool automatically discovers and mosaics
+          the tile or tiles overlapping the chosen county. L3 classes are
+          <code>0</code> water, <code>1</code> non-cropland, <code>2</code>
+          irrigated cropland, and <code>3</code> rainfed cropland. The output
+          <code>irr_pct</code> is class-2 cells divided by all valid class 0-3
+          cells inside the field. The older local
+          <code>CONUS Irrigation Data Layer.tif</code> remains supported as a
+          binary fallback, but LGRIP30 L3 is preferred when both are present.</td>
+      </tr>
+      <tr>
+        <td>TIGER roads</td>
+        <td>
+          <div class="download-tool">
+            <label for="tiger-state"><strong>Select a state:</strong></label>
+            <select id="tiger-state" aria-label="TIGER road state"></select>
+            <label for="tiger-county"><strong>Select a county:</strong></label>
+            <select id="tiger-county" aria-label="TIGER road county" disabled>
+              <option>Loading counties...</option>
+            </select>
+            <a id="tiger-download" class="download-button" aria-disabled="true">
+              Loading county roads...
+            </a>
+            <span id="tiger-status" role="status"></span>
+            <a href="https://www2.census.gov/geo/tiger/TIGER2025/ROADS/">Browse the 2025 Census All Roads archive</a>
+          </div>
+        </td>
+        <td>Download and extract
+          <code>tl_2025_&lt;five-digit-county-FIPS&gt;_roads.zip</code>. This is
+          the <strong>All Roads</strong> product. Do not choose the statewide
+          <code>prisecroads</code> product unless omitting local roads is
+          intentional.</td>
+      </tr>
+      <tr>
+        <td>Fields of the World</td>
+        <td>
+          <div class="download-tool">
+            <label for="ftw-state"><strong>Select a state:</strong></label>
+            <select id="ftw-state">
+              <option value="AL">Alabama</option><option value="AK">Alaska</option>
+              <option value="AZ">Arizona</option><option value="AR">Arkansas</option>
+              <option value="CA">California</option><option value="CO">Colorado</option>
+              <option value="CT">Connecticut</option><option value="DE">Delaware</option>
+              <option value="FL">Florida</option><option value="GA">Georgia</option>
+              <option value="HI">Hawaii</option><option value="ID">Idaho</option>
+              <option value="IL">Illinois</option><option value="IN" selected>Indiana</option>
+              <option value="IA">Iowa</option><option value="KS">Kansas</option>
+              <option value="KY">Kentucky</option><option value="LA">Louisiana</option>
+              <option value="ME">Maine</option><option value="MD">Maryland</option>
+              <option value="MA">Massachusetts</option><option value="MI">Michigan</option>
+              <option value="MN">Minnesota</option><option value="MS">Mississippi</option>
+              <option value="MO">Missouri</option><option value="MT">Montana</option>
+              <option value="NE">Nebraska</option><option value="NV">Nevada</option>
+              <option value="NH">New Hampshire</option><option value="NJ">New Jersey</option>
+              <option value="NM">New Mexico</option><option value="NY">New York</option>
+              <option value="NC">North Carolina</option><option value="ND">North Dakota</option>
+              <option value="OH">Ohio</option><option value="OK">Oklahoma</option>
+              <option value="OR">Oregon</option><option value="PA">Pennsylvania</option>
+              <option value="RI">Rhode Island</option><option value="SC">South Carolina</option>
+              <option value="SD">South Dakota</option><option value="TN">Tennessee</option>
+              <option value="TX">Texas</option><option value="UT">Utah</option>
+              <option value="VT">Vermont</option><option value="VA">Virginia</option>
+              <option value="WA">Washington</option><option value="WV">West Virginia</option>
+              <option value="WI">Wisconsin</option><option value="WY">Wyoming</option>
+            </select>
+            <a id="ftw-download" class="download-button"
+              href="https://data.source.coop/ftw/global-data/predictions/vectors/alpha/results-by-admin/admin:country_code=US/US_IN.parquet">
+              Download Indiana FTW GeoParquet
+            </a>
+            <a href="https://source.coop/ftw/global-data">FTW product information</a>
+          </div>
+        </td>
+        <td>The green button downloads
+          <code>US_&lt;state-abbreviation&gt;.parquet</code> directly. Keep the
+          original filename in the source-data folder; QGIS reads it without
+          extraction or conversion. Source Cooperative currently provides all
+          50 states, but not D.C. or Puerto Rico. FTW is used automatically only
+          after higher-priority CLU coverage.<br><strong>Indiana metadata
+          note (July 20, 2026):</strong> the current upstream
+          <code>US_IN.parquet</code> contains Indiana coordinates but omits its CRS
+          and advertises a stale Calgary-area dataset extent. Version 0.5.4
+          assigns EPSG:4326 and scans actual feature geometry for the county,
+          then caches the corrected subset.</td>
+      </tr>
+      <tr>
+        <td>Hydrography</td>
+        <td>
+          <div class="download-tool">
+            <label for="hydro-state"><strong>Select a state:</strong></label>
+            <select id="hydro-state">
+              <option>Alabama</option><option>Alaska</option><option>Arizona</option>
+              <option>Arkansas</option><option>California</option><option>Colorado</option>
+              <option>Connecticut</option><option>Delaware</option>
+              <option>District of Columbia</option><option>Florida</option>
+              <option>Georgia</option><option>Hawaii</option><option>Idaho</option>
+              <option>Illinois</option><option selected>Indiana</option><option>Iowa</option>
+              <option>Kansas</option><option>Kentucky</option><option>Louisiana</option>
+              <option>Maine</option><option>Maryland</option><option>Massachusetts</option>
+              <option>Michigan</option><option>Minnesota</option><option>Mississippi</option>
+              <option>Missouri</option><option>Montana</option><option>Nebraska</option>
+              <option>Nevada</option><option>New Hampshire</option><option>New Jersey</option>
+              <option>New Mexico</option><option>New York</option><option>North Carolina</option>
+              <option>North Dakota</option><option>Ohio</option><option>Oklahoma</option>
+              <option>Oregon</option><option>Pennsylvania</option><option>Puerto Rico</option>
+              <option>Rhode Island</option>
+              <option>South Carolina</option><option>South Dakota</option>
+              <option>Tennessee</option><option>Texas</option><option>Utah</option>
+              <option>Vermont</option><option>Virginia</option><option>Washington</option>
+              <option>West Virginia</option><option>Wisconsin</option><option>Wyoming</option>
+            </select>
+            <a id="hydro-download" class="download-button"
+              href="https://prd-tnm.s3.amazonaws.com/StagedProducts/Hydrography/NHD/State/GPKG/NHD_H_Indiana_State_GPKG.zip">
+              Download Indiana NHD GeoPackage ZIP
+            </a>
+            <a href="https://www.usgs.gov/3d-hydrography-program/access-3dhp-data-products">USGS hydrography product information</a>
+          </div>
+        </td>
+        <td>The green button starts the official state-level NHD GeoPackage
+          download directly. Extract the ZIP and keep
+          <code>NHD_H_&lt;State&gt;_State_GPKG.gpkg</code> in the source-data
+          folder; the tool finds its <code>NHDFlowline</code> layer. These
+          archives can be very large. Indiana is approximately 1.75 GB. Enter
+          the flowline exclusion distance in feet; the tool converts it to
+          meters internally.</td>
+      </tr>
+      <tr>
+        <td>Building footprints</td>
+        <td><a href="https://github.com/microsoft/USBuildingFootprints#download-links">Microsoft state building-footprint downloads</a></td>
+        <td>Download and extract the selected-state GeoJSON ZIP. Version 0.5.4
+          recognizes both <code>building_footprints.geojson</code> and the
+          original state filename, such as <code>Indiana.geojson</code>. Enter
+          the building exclusion distance in feet; the tool converts it to
+          meters internally.</td>
+      </tr>
+      <tr>
+        <td><strong>Wind turbine bases - recommended where present</strong></td>
+        <td>
+          <a class="download-button" href="https://energy.usgs.gov/uswtdb/assets/data/uswtdbGeoJSON.zip">Download nationwide USWTDB GeoJSON ZIP</a>
+          <a href="https://energy.usgs.gov/uswtdb/assets/data/uswtdbSHP.zip">Nationwide USWTDB Shapefile ZIP</a><br>
+          <a href="https://energy.usgs.gov/uswtdb/data/">Official USWTDB data and metadata page</a>
+        </td>
+        <td>Download the complete national dataset once and extract it into the
+          selected data folder. Names containing <code>uswtdb</code> or
+          <code>wind turbine</code> are discovered automatically and clipped to
+          the selected county. By default the tool removes a
+          <strong>60-foot-diameter</strong> circle (30-foot radius) centered on
+          each mapped turbine base and provides the points as an HTML reference
+          overlay. USWTDB does not contain access-drive geometry. When both
+          USWTDB and the county TIGER All Roads layer are available, version
+          0.8.0 queries OpenStreetMap for county service/track ways, traces only
+          routes that begin near a turbine and connect to the TIGER network,
+          and carves them at a default <strong>24-foot total width</strong>.
+          The raw Overpass response is cached for 30 days under
+          <code>.field_boundary_cache</code>, so repeat county tests do not
+          download it again. High-confidence routes are preserved separately as
+          <code>turbine_driveway_candidates.gpkg</code> and as a yellow dashed
+          HTML overlay. If the network or Overpass is unavailable, the run
+          continues with turbine-base carving only. Review candidates against
+          imagery: OpenStreetMap coverage and tags are community-maintained.</td>
+      </tr>
+      <tr>
+        <td><strong>Industrial solar - USPVDB</strong></td>
+        <td>
+          <a class="download-button" href="https://energy.usgs.gov/uspvdb/assets/data/uspvdbSHP.zip">Download nationwide USPVDB Shapefile ZIP</a>
+          <a href="https://energy.usgs.gov/uspvdb/assets/data/uspvdbGeoJSON.zip">Nationwide GeoJSON ZIP</a><br>
+          <a href="https://energy.usgs.gov/uspvdb/data/">Official USPVDB downloads, metadata, and web services</a>
+        </td>
+        <td>Download the current nationwide polygon database and extract the
+          complete Shapefile set, including <code>.shp</code>, <code>.dbf</code>,
+          <code>.shx</code>, and <code>.prj</code>. Version 4.0 is named similar
+          to <code>uspvdb_v4_0_20260414.shp</code>. The database covers
+          ground-mounted photovoltaic facilities of at least 1 MW and maps array
+          boundaries. The tool clips it to the county, adds an Industrial Solar
+          HTML checkbox, and writes <code>solar_pct</code> as USPVDB overlap area
+          divided by final-field area. It does not carve solar automatically.</td>
+      </tr>
+      <tr>
+        <td>PAD-US lands</td>
+        <td>
+          <div class="download-tool">
+            <label for="pad-state"><strong>Select a state:</strong></label>
+            <select id="pad-state" aria-label="PAD-US state"></select>
+            <a id="pad-download" class="download-button" aria-disabled="true">
+              Loading PAD-US catalog...
+            </a>
+            <span id="pad-status" role="status"></span>
+            <a href="https://www.usgs.gov/programs/gap-analysis-project/science/pad-us-data-download">USGS PAD-US product information</a>
+          </div>
+        </td>
+        <td>Download the selected-state geodatabase. Use the
+          <code>PADUS4_1Fee</code> polygon feature class. Exporting that layer as
+          <code>padus_fee_managers.gpkg</code> is the most predictable input.
+          The green button opens the exact
+          <code>PADUS4_1_State_&lt;state&gt;_GDB_KMZ.zip</code> file in the official
+          USGS ScienceBase download service. Extract the ZIP before use.</td>
+      </tr>
+      <tr>
+        <td>Parcels</td>
+        <td>County or state government GIS/open-data portal</td>
+        <td>Use a current parcel polygon layer named
+          <code>tax_parcels.gpkg</code>, or include <code>parcel</code> or
+          <code>cadastral</code> in the file or layer name. There is no single
+          national public parcel download. Parcels are displayed in the HTML
+          comparison but never split final field geometry because property lines
+          may divide one managed field.</td>
+      </tr>
+      <tr>
+        <td>Common Land Units</td>
+        <td><a href="https://datagateway.nrcs.usda.gov/GDGAux_FAQbody.html">USDA CLU access explanation</a></td>
+        <td>Use only an authorized CLU polygon dataset, named
+          <code>common_land_units.gpkg</code>. USDA/FSA does not make CLU
+          geometry publicly downloadable.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>HTML boundary review output</h2>
+  <div class="summary">
+    Every successful run creates <code>field_boundary_review.html</code> and a
+    companion <code>field_boundary_review_data</code> folder. Keep them together.
+    Both corner selectors can display hydrography-carved fields, fields without
+    hydrography carving, the Cultivated Layer, 2025 CDL, 2024 CDL, irrigation,
+    CLU, FTW, Raw CSB, or Parcels. Independent checkboxes toggle NHD
+    hydrography, TIGER roads, USWTDB wind turbines, USPVDB industrial solar, and detected turbine
+    driveways; missing optional layers
+    are disabled. The upper-right information panel is collapsible, and the
+    basemap selector offers Hybrid, Satellite, and Streets. Its
+    boundary vectors open directly from disk; Leaflet and Esri Hybrid imagery
+    require an internet connection. Use the returned <code>REVIEW</code> link to
+    open it after processing.
+  </div>
+
+  <h2>Fast repeat testing</h2>
+  <div class="summary">
+    Keep <strong>Reuse cached county input layers</strong> enabled. Prepared
+    county GeoPackages and a discovery index are stored under
+    <code>.field_boundary_cache</code>. Unchanged repeat runs avoid reopening
+    statewide and national data. Cultivated coverage scores are cached with the
+    county vector subsets and are recalculated only when the source raster,
+    source vector, or threshold changes. CLU is the recommended default boundary source;
+    All recognized optional datasets are used automatically. Parcels remain a
+    comparison layer and never split fields. County caching is always enabled.
+    Results are not loaded automatically; use the returned <code>OUTPUT</code>
+    link when ready.
+  </div>
+
+  <h2>Clinton County, Indiana example</h2>
+  <div class="example">
+    <ul>
+      <li>County FIPS: <code>18023</code></li>
+      <li>County polygon: <code>tl_2025_us_county.shp</code></li>
+      <li>Roads: <a href="https://www2.census.gov/geo/tiger/TIGER2025/ROADS/tl_2025_18023_roads.zip"><code>tl_2025_18023_roads.zip</code></a>, extracted</li>
+      <li>Crop boundaries: <code>NationalCSB_2018-2025_rev23.gdb</code></li>
+      <li>Cultivated mask: extract <a href="https://data.nass.usda.gov/Research_and_Science/Cropland/Release/datasets/2025_cultivated_layer.zip"><code>2025_cultivated_layer.zip</code></a> and keep <code>2025_cultivated_layer.tif</code></li>
+      <li>FTW: <a href="https://data.source.coop/ftw/global-data/predictions/vectors/alpha/results-by-admin/admin:country_code=US/US_IN.parquet"><code>US_IN.parquet</code></a></li>
+      <li>Hydrography: <a href="https://prd-tnm.s3.amazonaws.com/StagedProducts/Hydrography/NHD/State/GPKG/NHD_H_Indiana_State_GPKG.zip"><code>NHD_H_Indiana_State_GPKG.zip</code></a>; extract the GeoPackage</li>
+      <li>Buildings: <a href="https://minedbuildings.z5.web.core.windows.net/legacy/usbuildings-v2/Indiana.geojson.zip"><code>Indiana.geojson.zip</code></a>; extract and rename to <code>building_footprints.geojson</code></li>
+      <li>PAD-US: select Indiana above to get <code>PADUS4_1_State_IN_GDB_KMZ.zip</code>; extract the geodatabase</li>
+    </ul>
+  </div>
+
+  <p>Find other five-digit county codes in the
+    <a href="https://www2.census.gov/geo/docs/reference/codes2020/national_county2020.txt">Census national county-code list</a>.
+  </p>
+
+  <h2>Recognized containers and names</h2>
+  <p>The tool scans GeoTIFF cultivated rasters plus GeoPackage, GeoParquet,
+    Shapefile, GeoJSON, FlatGeobuf, SQLite, KML, and Esri File Geodatabase
+    vector inputs. GeoParquet requires a
+    QGIS/GDAL build with the Parquet driver.</p>
+  <p>Helpful names include <code>county_boundary</code>,
+    <code>crop_sequence_boundaries</code>, <code>ftw</code>,
+    <code>common_land_units</code>, <code>tax_parcels</code>,
+    <code>tiger_roads</code>, <code>nhd_flowline</code>,
+    <code>building_footprints</code>, and <code>padus</code>. GeoPackages and
+    geodatabases may contain multiple layers; layer names are also inspected.</p>
+
+  <div class="warning">
+    Generated boundaries require review against current imagery and local
+    knowledge. They are agronomic planning features, not legal surveys or
+    property-boundary products.
+  </div>
+
+  <footer>Field Boundary Tools - source data is read but never modified.</footer>
+  <script src="county_catalog.js"></script>
+  <script>
+    const locations = [
+      ["01", "AL", "Alabama"], ["02", "AK", "Alaska"],
+      ["04", "AZ", "Arizona"], ["05", "AR", "Arkansas"],
+      ["06", "CA", "California"], ["08", "CO", "Colorado"],
+      ["09", "CT", "Connecticut"], ["10", "DE", "Delaware"],
+      ["11", "DC", "District of Columbia"], ["12", "FL", "Florida"],
+      ["13", "GA", "Georgia"], ["15", "HI", "Hawaii"],
+      ["16", "ID", "Idaho"], ["17", "IL", "Illinois"],
+      ["18", "IN", "Indiana"], ["19", "IA", "Iowa"],
+      ["20", "KS", "Kansas"], ["21", "KY", "Kentucky"],
+      ["22", "LA", "Louisiana"], ["23", "ME", "Maine"],
+      ["24", "MD", "Maryland"], ["25", "MA", "Massachusetts"],
+      ["26", "MI", "Michigan"], ["27", "MN", "Minnesota"],
+      ["28", "MS", "Mississippi"], ["29", "MO", "Missouri"],
+      ["30", "MT", "Montana"], ["31", "NE", "Nebraska"],
+      ["32", "NV", "Nevada"], ["33", "NH", "New Hampshire"],
+      ["34", "NJ", "New Jersey"], ["35", "NM", "New Mexico"],
+      ["36", "NY", "New York"], ["37", "NC", "North Carolina"],
+      ["38", "ND", "North Dakota"], ["39", "OH", "Ohio"],
+      ["40", "OK", "Oklahoma"], ["41", "OR", "Oregon"],
+      ["42", "PA", "Pennsylvania"], ["44", "RI", "Rhode Island"],
+      ["45", "SC", "South Carolina"], ["46", "SD", "South Dakota"],
+      ["47", "TN", "Tennessee"], ["48", "TX", "Texas"],
+      ["49", "UT", "Utah"], ["50", "VT", "Vermont"],
+      ["51", "VA", "Virginia"], ["53", "WA", "Washington"],
+      ["54", "WV", "West Virginia"], ["55", "WI", "Wisconsin"],
+      ["56", "WY", "Wyoming"], ["72", "PR", "Puerto Rico"]
+    ];
+
+    function addLocationOptions(select, valueIndex) {
+      for (const location of locations) {
+        const option = document.createElement("option");
+        option.value = location[valueIndex];
+        option.textContent = location[2];
+        option.selected = location[1] === "IN";
+        select.appendChild(option);
+      }
+    }
+
+    const lgripTiles = {"AL":["N30W90"],"AR":["N30W90","N30W100"],"AZ":["N30W110","N30W120"],"CA":["N30W130","N30W120","N40W130","N40W120"],"CO":["N40W110","N30W110"],"CT":["N40W80"],"DC":["N30W80"],"DE":["N30W80"],"FL":["N20W80","N20W90","N30W90"],"GA":["N30W90"],"IA":["N40W100"],"ID":["N40W120"],"IL":["N40W100","N40W90","N30W90","N30W100"],"IN":["N40W90","N30W90"],"KS":["N40W110","N40W100","N30W110","N30W100"],"KY":["N30W90"],"LA":["N20W100","N20W90","N30W90","N30W100"],"MA":["N40W70","N40W80"],"MD":["N30W80"],"ME":["N40W70","N40W80"],"MI":["N40W100","N40W90"],"MN":["N40W100","N40W90"],"MO":["N40W100","N30W90","N30W100"],"MS":["N30W90","N30W100"],"MT":["N40W110","N40W120"],"NC":["N30W90","N30W80"],"ND":["N40W110","N40W100"],"NE":["N40W110","N40W100","N30W100"],"NH":["N40W80"],"NJ":["N40W80","N30W80"],"NM":["N30W110"],"NV":["N30W130","N30W120","N40W130","N40W120"],"NY":["N40W80"],"OH":["N40W90","N30W90"],"OK":["N30W110","N30W100"],"OR":["N40W130","N40W120"],"PA":["N40W80","N40W90","N30W90","N30W80"],"RI":["N40W80"],"SC":["N30W90","N30W80"],"SD":["N40W110","N40W100"],"TN":["N30W90","N30W100"],"TX":["N20W100","N30W110","N20W110","N30W100"],"UT":["N40W110","N30W110","N30W120","N40W120"],"VA":["N30W90","N30W80"],"VT":["N40W80"],"WA":["N40W130","N40W120"],"WI":["N40W100","N40W90"],"WV":["N40W90","N30W90","N30W80"],"WY":["N40W110","N40W120"]};
+    const lgripState = document.getElementById("lgrip-state");
+    const lgripDownloads = document.getElementById("lgrip-downloads");
+    const lgripStatus = document.getElementById("lgrip-status");
+    locations.forEach((location) => {
+      if (!lgripTiles[location[1]]) return;
+      const option = document.createElement("option");
+      option.value = location[1];
+      option.textContent = location[2];
+      option.selected = location[1] === "IN";
+      lgripState.appendChild(option);
+    });
+
+    function updateLgripDownloads() {
+      const stateName = lgripState.options[lgripState.selectedIndex].text;
+      const tiles = lgripTiles[lgripState.value] || [];
+      lgripDownloads.innerHTML = "";
+      tiles.forEach((tile) => {
+        const granule = `LGRIP30_L3_2020_${tile}_002_202408210000`;
+        const link = document.createElement("a");
+        link.className = "download-button";
+        link.href = `https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/LGRIP30_L3.002/${granule}/${granule}.tif`;
+        link.textContent = `Download ${tile} GeoTIFF`;
+        link.title = granule + ".tif";
+        lgripDownloads.appendChild(link);
+      });
+      lgripStatus.textContent = `${stateName} requires ${tiles.length} LGRIP tile${tiles.length === 1 ? "" : "s"}. Download every link after signing into Earthdata.`;
+    }
+    lgripState.addEventListener("change", updateLgripDownloads);
+    updateLgripDownloads();
+
+    const tigerState = document.getElementById("tiger-state");
+    const tigerCounty = document.getElementById("tiger-county");
+    const tigerDownload = document.getElementById("tiger-download");
+    const tigerStatus = document.getElementById("tiger-status");
+    const tigerBase = "https://www2.census.gov/geo/tiger/TIGER2025/ROADS/tl_2025_";
+    addLocationOptions(tigerState, 0);
+
+    function updateTigerDownload() {
+      const county = tigerCounty.options[tigerCounty.selectedIndex];
+      if (!county || !county.value) {
+        tigerDownload.removeAttribute("href");
+        tigerDownload.setAttribute("aria-disabled", "true");
+        return;
+      }
+      const stateName = tigerState.options[tigerState.selectedIndex].text;
+      const countyName = county.text;
+      const geoid = `${tigerState.value}${county.value}`;
+      tigerDownload.href = `${tigerBase}${geoid}_roads.zip`;
+      tigerDownload.textContent = `Download ${countyName}, ${stateName} All Roads ZIP`;
+      tigerDownload.removeAttribute("aria-disabled");
+    }
+
+    function loadTigerCounties() {
+      tigerCounty.disabled = true;
+      tigerCounty.innerHTML = "<option>Loading counties...</option>";
+      tigerDownload.removeAttribute("href");
+      tigerDownload.textContent = "Loading county roads...";
+      tigerDownload.setAttribute("aria-disabled", "true");
+      tigerStatus.textContent = "";
+      const stateFips = tigerState.value;
+      const counties = countyCatalog[stateFips];
+      if (!counties) {
+        tigerCounty.innerHTML = "<option>County list unavailable</option>";
+        tigerStatus.textContent = "The bundled county list could not be loaded. Use the archive link below.";
+        return;
+      }
+      tigerCounty.innerHTML = "";
+      counties.forEach(([countyFips, countyName]) => {
+        const option = document.createElement("option");
+        option.value = countyFips;
+        option.textContent = countyName;
+        option.selected = stateFips === "18" && countyFips === "023";
+        tigerCounty.appendChild(option);
+      });
+      tigerCounty.disabled = false;
+      updateTigerDownload();
+    }
+
+    const padState = document.getElementById("pad-state");
+    const padDownload = document.getElementById("pad-download");
+    const padStatus = document.getElementById("pad-status");
+    const padCatalogUrl = "https://www.sciencebase.gov/catalog/item/6759abcfd34edfeb8710a004?format=json";
+    let padFiles = [];
+    addLocationOptions(padState, 1);
+
+    function updatePadDownload() {
+      const stateCode = padState.value;
+      const stateName = padState.options[padState.selectedIndex].text;
+      const fileName = `PADUS4_1_State_${stateCode}_GDB_KMZ.zip`;
+      const file = padFiles.find((candidate) => candidate.name === fileName);
+      if (!file || !file.downloadUri) {
+        padDownload.removeAttribute("href");
+        padDownload.textContent = `${stateName} PAD-US archive unavailable`;
+        padDownload.setAttribute("aria-disabled", "true");
+        padStatus.textContent = `The official catalog does not currently list ${fileName}.`;
+        return;
+      }
+      padDownload.href = file.downloadUri;
+      padDownload.textContent = `Download ${stateName} PAD-US 4.1 ZIP`;
+      padDownload.removeAttribute("aria-disabled");
+      padStatus.textContent = `Exact file: ${fileName}`;
+    }
+
+    async function loadPadCatalog() {
+      try {
+        const response = await fetch(padCatalogUrl);
+        if (!response.ok) throw new Error(`ScienceBase returned ${response.status}`);
+        const item = await response.json();
+        padFiles = item.files || [];
+        updatePadDownload();
+      } catch (error) {
+        padDownload.href = "https://www.sciencebase.gov/catalog/item/6759abcfd34edfeb8710a004";
+        padDownload.textContent = "Open the PAD-US 4.1 state archive catalog";
+        padDownload.removeAttribute("aria-disabled");
+        padStatus.textContent = "The live state-file catalog could not be loaded. Select the state ZIP on the official catalog page.";
+      }
+    }
+
+    const ftwState = document.getElementById("ftw-state");
+    const ftwDownload = document.getElementById("ftw-download");
+    const ftwBase = "https://data.source.coop/ftw/global-data/predictions/vectors/alpha/results-by-admin/admin:country_code=US/US_";
+
+    function updateFtwDownload() {
+      const stateCode = ftwState.value;
+      const stateName = ftwState.options[ftwState.selectedIndex].text;
+      ftwDownload.href = `${ftwBase}${stateCode}.parquet`;
+      ftwDownload.textContent = `Download ${stateName} FTW GeoParquet`;
+    }
+
+    const hydroState = document.getElementById("hydro-state");
+    const hydroDownload = document.getElementById("hydro-download");
+    const hydroBase = "https://prd-tnm.s3.amazonaws.com/StagedProducts/Hydrography/NHD/State/GPKG/NHD_H_";
+
+    function updateHydrographyDownload() {
+      const stateName = hydroState.value;
+      const fileState = stateName.replace(/ /g, "_");
+      hydroDownload.href = `${hydroBase}${fileState}_State_GPKG.zip`;
+      hydroDownload.textContent = `Download ${stateName} NHD GeoPackage ZIP`;
+    }
+
+    ftwState.addEventListener("change", updateFtwDownload);
+    hydroState.addEventListener("change", updateHydrographyDownload);
+    tigerState.addEventListener("change", loadTigerCounties);
+    tigerCounty.addEventListener("change", updateTigerDownload);
+    padState.addEventListener("change", updatePadDownload);
+    updateFtwDownload();
+    updateHydrographyDownload();
+    loadTigerCounties();
+    loadPadCatalog();
+  </script>
+</body>
+</html>

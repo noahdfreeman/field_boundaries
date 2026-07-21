@@ -1,0 +1,15 @@
+{
+  "type": "FeatureCollection",
+  "name": "roads_primary",
+  "crs": {"type": "name", "properties": {"name": "urn:ogc:def:crs:EPSG::5070"}},
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {"road_class": "primary"},
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[1001000,1999900],[1001000,2001100]]
+      }
+    }
+  ]
+}

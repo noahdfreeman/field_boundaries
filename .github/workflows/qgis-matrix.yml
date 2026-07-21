@@ -1,0 +1,30 @@
+﻿name: QGIS compatibility matrix
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "field_boundary_tools/**"
+      - "tests/**"
+      - ".github/workflows/qgis-matrix.yml"
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        qgis_image: ["3.34", "3.40", "3.44", "4.2"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run headless generator smoke test
+        env:
+          QGIS_IMAGE: ${{ matrix.qgis_image }}
+        run: |
+          docker run --rm \
+            -e QT_QPA_PLATFORM=offscreen \
+            -e QGIS_PREFIX_PATH=/usr \
+            -v "$PWD:/workspace" \
+            "qgis/qgis:${QGIS_IMAGE}" \
+            bash -lc 'export PYTHONPATH=/usr/share/qgis/python:/usr/share/qgis/python/plugins; python3 /workspace/tests/qgis_smoke_test.py'
+
