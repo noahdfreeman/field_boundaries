@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.qgz
+*.qgs
+.qgis/
+dist/
+docs_profile/
+build/
+*.gpkg-shm
+*.gpkg-wal
+*.part
+_shared_cache/
+tests/output/

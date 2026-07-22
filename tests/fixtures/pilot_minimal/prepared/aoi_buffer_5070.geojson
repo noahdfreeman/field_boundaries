@@ -1,0 +1,15 @@
+{
+  "type": "FeatureCollection",
+  "name": "aoi_buffer_5070",
+  "crs": {"type": "name", "properties": {"name": "urn:ogc:def:crs:EPSG::5070"}},
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {},
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[999900,1999900],[1002100,1999900],[1002100,2001100],[999900,2001100],[999900,1999900]]]
+      }
+    }
+  ]
+}

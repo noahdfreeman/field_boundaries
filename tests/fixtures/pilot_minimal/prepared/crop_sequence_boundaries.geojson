@@ -1,0 +1,23 @@
+{
+  "type": "FeatureCollection",
+  "name": "crop_sequence_boundaries",
+  "crs": {"type": "name", "properties": {"name": "urn:ogc:def:crs:EPSG::5070"}},
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {"source_id": "west"},
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[1000000,2000000],[1001000,2000000],[1001000,2001000],[1000000,2001000],[1000000,2000000]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {"source_id": "east"},
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[1001000,2000000],[1002000,2000000],[1002000,2001000],[1001000,2001000],[1001000,2000000]]]
+      }
+    }
+  ]
+}

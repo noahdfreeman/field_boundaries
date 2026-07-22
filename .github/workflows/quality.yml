@@ -1,0 +1,26 @@
+name: Quality
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile
+        run: python -m compileall -q field_boundary_tools tests tools
+      - name: Unit tests
+        run: python -m unittest discover -s tests -p "test_*.py"
+      - name: Package plugin
+        run: python tools/package_qgis_plugin.py
+      - name: Inspect archive
+        run: python tools/validate_release_archive.py dist/field_boundary_tools-1.0.0.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: field_boundary_tools-1.0.0
+          path: dist/field_boundary_tools-1.0.0.zip

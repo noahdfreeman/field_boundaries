@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "script_version": "fixture",
+  "status": "complete",
+  "parameters": {
+    "county_fips": "18023",
+    "aoi_buffer_meters": 804.672
+  },
+  "prepared": {
+    "aoi_buffer_5070": "prepared/aoi_buffer_5070.geojson"
+  },
+  "datasets": {
+    "crop_sequence_boundaries": {
+      "status": "complete",
+      "path": "prepared/crop_sequence_boundaries.geojson"
+    },
+    "roads": {
+      "status": "complete",
+      "layers": [
+        {
+          "class": "primary",
+          "status": "complete",
+          "path": "prepared/roads_primary.geojson"
+        }
+      ]
+    },
+    "ftw": {
+      "status": "skipped",
+      "reason": "Not needed by the minimal fixture"
+    }
+  }
+}

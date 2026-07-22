@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify tag and metadata version
+        run: python tools/verify_release_version.py "${GITHUB_REF_NAME}"
+      - run: python -m compileall -q field_boundary_tools tests tools
+      - run: python -m unittest discover -s tests -p "test_*.py"
+      - run: python tools/package_qgis_plugin.py
+      - run: python tools/validate_release_archive.py dist/field_boundary_tools-${GITHUB_REF_NAME#v}.zip
+      - name: Checksum
+        run: sha256sum dist/field_boundary_tools-${GITHUB_REF_NAME#v}.zip > dist/field_boundary_tools-${GITHUB_REF_NAME#v}.zip.sha256
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/field_boundary_tools-*.zip
+            dist/field_boundary_tools-*.sha256
