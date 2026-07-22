@@ -369,7 +369,7 @@ def main() -> None:
                 raise AssertionError(f"Review raster PNG is missing: {raster_png.name}")
         if "FeatureCollection" not in csb_js.read_text(encoding="utf-8"):
             raise AssertionError("CSB review data are not valid GeoJSON JavaScript")
-        if '"ag_source":"FTW"' not in final_js.read_text(encoding="utf-8"):
+        if f'"ag_source":"{expected_source}"' not in final_js.read_text(encoding="utf-8"):
             raise AssertionError("Final review data omit the expected source attribute")
         final_review_text = final_js.read_text(encoding="utf-8")
         if '"cdl25_crop1":"Corn"' not in final_review_text or '"irr_pct":100.0' not in final_review_text:
