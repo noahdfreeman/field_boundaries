@@ -65,9 +65,18 @@
       text-align: center;
       text-decoration: none;
     }
+    .plugin-download {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .plugin-download p { margin: 0; }
+    .plugin-download .download-button { flex: 0 0 auto; }
     footer { margin-top: 2rem; font-size: .9rem; opacity: .8; }
     @media (max-width: 760px) {
       body { padding: 1rem; }
+      .plugin-download { align-items: stretch; flex-direction: column; }
       table, thead, tbody, tr, th, td { display: block; }
       thead { display: none; }
       tr { margin-bottom: 1rem; border: 1px solid var(--border); }
@@ -78,6 +87,19 @@
 <body>
   <h1>Field Boundary Tools data guide</h1>
   <p>Version 1.0.0</p>
+
+  <div class="summary plugin-download">
+    <p>
+      <strong>Need the QGIS plugin?</strong><br>
+      Download the ZIP without extracting it, then install it from
+      <strong>Plugins &gt; Manage and Install Plugins &gt; Install from ZIP</strong>
+      in QGIS.
+    </p>
+    <a class="download-button"
+      href="https://github.com/noahdfreeman/field_boundaries/releases/download/v1.0.0/field_boundary_tools-1.0.0.zip">
+      Download QGIS plugin v1.0.0
+    </a>
+  </div>
 
   <div class="summary">
     <strong>Only two datasets are required:</strong> a Census county boundary
