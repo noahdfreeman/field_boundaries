@@ -254,12 +254,7 @@
           original filename in the source-data folder; QGIS reads it without
           extraction or conversion. Source Cooperative currently provides all
           50 states, but not D.C. or Puerto Rico. FTW is used automatically only
-          after higher-priority CLU coverage.<br><strong>Indiana metadata
-          note (July 20, 2026):</strong> the current upstream
-          <code>US_IN.parquet</code> contains Indiana coordinates but omits its CRS
-          and advertises a stale Calgary-area dataset extent. Version 0.5.4
-          assigns EPSG:4326 and scans actual feature geometry for the county,
-          then caches the corrected subset.</td>
+          after higher-priority CLU coverage.</td>
       </tr>
       <tr>
         <td>Hydrography</td>
@@ -385,10 +380,9 @@
       </tr>
       <tr>
         <td>Common Land Units</td>
-        <td><a href="https://datagateway.nrcs.usda.gov/GDGAux_FAQbody.html">USDA CLU access explanation</a></td>
-        <td>Use only an authorized CLU polygon dataset, named
-          <code>common_land_units.gpkg</code>. USDA/FSA does not make CLU
-          geometry publicly downloadable.</td>
+        <td><a href="https://github.com/noahdfreeman/field_boundaries/issues/new?title=CLU%20access%20request">Contact Noah Freeman through GitHub</a></td>
+        <td>Contact the project maintainer for information about CLU access and
+          the expected input format.</td>
       </tr>
     </tbody>
   </table>
@@ -431,9 +425,7 @@
       <li>Roads: <a href="https://www2.census.gov/geo/tiger/TIGER2025/ROADS/tl_2025_18023_roads.zip"><code>tl_2025_18023_roads.zip</code></a>, extracted</li>
       <li>Crop boundaries: <code>NationalCSB_2018-2025_rev23.gdb</code></li>
       <li>Cultivated mask: extract <a href="https://data.nass.usda.gov/Research_and_Science/Cropland/Release/datasets/2025_cultivated_layer.zip"><code>2025_cultivated_layer.zip</code></a> and keep <code>2025_cultivated_layer.tif</code></li>
-      <li>FTW: <a href="https://data.source.coop/ftw/global-data/predictions/vectors/alpha/results-by-admin/admin:country_code=US/US_IN.parquet"><code>US_IN.parquet</code></a></li>
       <li>Hydrography: <a href="https://prd-tnm.s3.amazonaws.com/StagedProducts/Hydrography/NHD/State/GPKG/NHD_H_Indiana_State_GPKG.zip"><code>NHD_H_Indiana_State_GPKG.zip</code></a>; extract the GeoPackage</li>
-      <li>Buildings: <a href="https://minedbuildings.z5.web.core.windows.net/legacy/usbuildings-v2/Indiana.geojson.zip"><code>Indiana.geojson.zip</code></a>; extract and rename to <code>building_footprints.geojson</code></li>
       <li>PAD-US: select Indiana above to get <code>PADUS4_1_State_IN_GDB_KMZ.zip</code>; extract the geodatabase</li>
     </ul>
   </div>

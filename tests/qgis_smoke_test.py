@@ -29,6 +29,7 @@ def main() -> None:
     app.initQgis()
     provider = None
     temporary_root = None
+    smoke_passed = False
     try:
         plugin_candidates = (
             Path(prefix) / "python" / "plugins",  # OSGeo4W / Windows
@@ -427,14 +428,22 @@ def main() -> None:
         del layer
         del no_hydro_layer
         del result
+        smoke_passed = True
     finally:
         if provider is not None:
             QgsApplication.processingRegistry().removeProvider(provider)
-        app.exitQgis()
         if temporary_root is not None:
             shutil.rmtree(temporary_root, ignore_errors=True)
+        # Older official QGIS containers can segfault during interpreter/QGIS
+        # teardown after every functional assertion has passed. CI uses an
+        # explicit process exit only after the success sentinel was emitted;
+        # local runs and failures still perform normal QGIS shutdown.
+        if smoke_passed and os.environ.get("FIELD_BOUNDARY_CI_HARD_EXIT") == "1":
+            sys.stdout.flush()
+            sys.stderr.flush()
+            os._exit(0)
+        app.exitQgis()
 
 
 if __name__ == "__main__":
     main()
-

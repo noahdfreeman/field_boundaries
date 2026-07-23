@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import argparse, json, re, shutil, tempfile, zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 try:
     from shapely.geometry import mapping, shape
@@ -16,6 +16,40 @@ FINAL_FILES = {"final_fields_hydro_carved.js", "final_fields_no_hydro.js"}
 KEEP = {"field_id", "ag_source", "cult_pct", "acres", "irr_pct", "solar_pct",
         "cdl25_crop1", "cdl25_pct1", "cdl25_crop2", "cdl25_pct2", "cdl25_crop3", "cdl25_pct3",
         "cdl24_crop1", "cdl24_pct1", "cdl24_crop2", "cdl24_pct2", "cdl24_crop3", "cdl24_pct3"}
+
+
+def public_path(value: str) -> str:
+    """Reduce an absolute local path or QGIS URI to its public-safe filename."""
+    source, separator, suffix = value.partition("|")
+    if re.match(r"^[A-Za-z]:[\\/]", source):
+        filename = PureWindowsPath(source).name
+    elif source.startswith("/"):
+        filename = PurePosixPath(source).name
+    else:
+        return value
+    return filename + (separator + suffix if separator else "")
+
+
+def sanitize_json(value):
+    """Recursively remove absolute filesystem paths from exported metadata."""
+    if isinstance(value, dict):
+        return {key: sanitize_json(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [sanitize_json(item) for item in value]
+    if isinstance(value, str):
+        return public_path(value)
+    return value
+
+
+def sanitize_summary(text: str) -> str:
+    """Replace absolute path values in the human-readable run summary."""
+    lines = []
+    for line in text.splitlines():
+        label, separator, value = line.partition(": ")
+        if separator:
+            line = label + separator + public_path(value)
+        lines.append(line)
+    return "\n".join(lines) + ("\n" if text.endswith("\n") else "")
 
 
 def read_js(path: Path):
@@ -70,8 +104,19 @@ def main() -> None:
         html = (run / "field_boundary_review.html").read_text(encoding="utf-8")
         html = re.sub(r'^.*field_boundary_review_data/(?:clu|parcels)\.js.*\n?', '', html, flags=re.M)
         (root / "field_boundary_review.html").write_text(html, encoding="utf-8")
-        for name in ("input_inventory.json", "run_summary.txt"):
-            if (run / name).is_file(): shutil.copy2(run / name, root / name)
+        inventory_path = run / "input_inventory.json"
+        if inventory_path.is_file():
+            inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
+            (root / inventory_path.name).write_text(
+                json.dumps(sanitize_json(inventory), indent=2) + "\n",
+                encoding="utf-8",
+            )
+        summary_path = run / "run_summary.txt"
+        if summary_path.is_file():
+            (root / summary_path.name).write_text(
+                sanitize_summary(summary_path.read_text(encoding="utf-8")),
+                encoding="utf-8",
+            )
         if args.attribution and args.attribution.is_file():
             shutil.copy2(args.attribution, root / "DATA_ATTRIBUTION.md")
         else:

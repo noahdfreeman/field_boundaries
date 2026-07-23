@@ -73,15 +73,14 @@ listed below so the tool can assign each dataset to the correct role.
   The official state GeoParquet filename, such as `US_IN.parquet`, is recognized
   automatically from the selected state and can be used without conversion. It
   is selected automatically using CSB-supported interior points when present.
-  The current upstream `US_IN.parquet` contains Indiana feature coordinates but
-  omits its CRS and advertises a stale Calgary-area dataset extent. Version
-  0.5.4 treats official FTW coordinates as EPSG:4326 and scans the actual
-  feature geometry instead of trusting that header. The corrected county subset
-  is cached as a GeoPackage after the first run. FTW is trimmed wherever it
-  overlaps accepted higher-priority CLU coverage, preventing duplicate acreage.
+  The county subset is cached as a GeoPackage after the first run. FTW is
+  trimmed wherever it overlaps accepted higher-priority CLU coverage,
+  preventing duplicate acreage.
 - **USDA Common Land Units** (`common_land_units`, `clu`) provide the recommended
   field geometry. CLU is enabled by default and whole polygons are retained when
-  their interior points are supported by CSB.
+  their interior points are supported by CSB. Contact
+  [Noah Freeman through GitHub](https://github.com/noahdfreeman/field_boundaries/issues/new?title=CLU%20access%20request)
+  for information about CLU access and the expected input format.
 - **Parcels** (`tax_parcels`, `parcels`, `cadastral`) are used only as an HTML
   comparison layer and do
   not split final field geometry because ownership lines may fragment a single
