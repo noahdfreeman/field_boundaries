@@ -29,6 +29,7 @@ def main() -> None:
     app.initQgis()
     provider = None
     temporary_root = None
+    smoke_passed = False
     try:
         plugin_candidates = (
             Path(prefix) / "python" / "plugins",  # OSGeo4W / Windows
@@ -369,7 +370,7 @@ def main() -> None:
                 raise AssertionError(f"Review raster PNG is missing: {raster_png.name}")
         if "FeatureCollection" not in csb_js.read_text(encoding="utf-8"):
             raise AssertionError("CSB review data are not valid GeoJSON JavaScript")
-        if '"ag_source":"FTW"' not in final_js.read_text(encoding="utf-8"):
+        if f'"ag_source":"{expected_source}"' not in final_js.read_text(encoding="utf-8"):
             raise AssertionError("Final review data omit the expected source attribute")
         final_review_text = final_js.read_text(encoding="utf-8")
         if '"cdl25_crop1":"Corn"' not in final_review_text or '"irr_pct":100.0' not in final_review_text:
@@ -427,14 +428,22 @@ def main() -> None:
         del layer
         del no_hydro_layer
         del result
+        smoke_passed = True
     finally:
         if provider is not None:
             QgsApplication.processingRegistry().removeProvider(provider)
-        app.exitQgis()
         if temporary_root is not None:
             shutil.rmtree(temporary_root, ignore_errors=True)
+        # Older official QGIS containers can segfault during interpreter/QGIS
+        # teardown after every functional assertion has passed. CI uses an
+        # explicit process exit only after the success sentinel was emitted;
+        # local runs and failures still perform normal QGIS shutdown.
+        if smoke_passed and os.environ.get("FIELD_BOUNDARY_CI_HARD_EXIT") == "1":
+            sys.stdout.flush()
+            sys.stderr.flush()
+            os._exit(0)
+        app.exitQgis()
 
 
 if __name__ == "__main__":
     main()
-

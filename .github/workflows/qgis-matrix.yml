@@ -24,6 +24,7 @@ jobs:
           docker run --rm \
             -e QT_QPA_PLATFORM=offscreen \
             -e QGIS_PREFIX_PATH=/usr \
+            -e FIELD_BOUNDARY_CI_HARD_EXIT=1 \
             -v "$PWD:/workspace" \
             "qgis/qgis:${QGIS_IMAGE}" \
             bash -lc 'export PYTHONPATH=/usr/share/qgis/python:/usr/share/qgis/python/plugins; python3 /workspace/tests/qgis_smoke_test.py'

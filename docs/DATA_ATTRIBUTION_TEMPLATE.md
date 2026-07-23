@@ -20,5 +20,7 @@ v1.0.0. They contain no Common Land Unit or parcel data.
 The HTML uses Leaflet and online Esri basemaps. Basemap imagery is requested
 from its provider at viewing time and is not redistributed in the ZIP.
 
-Before publishing a sample, add the exact source filenames, download dates,
-and links recorded in that run's `input_inventory.json`.
+The included `input_inventory.json` records the exact source filenames and
+processing metadata used for the sample. Current official download links are
+available in the
+[Field Boundary Tools data guide](https://noahdfreeman.github.io/field_boundaries/).
